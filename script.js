@@ -11,6 +11,49 @@ document.addEventListener('DOMContentLoaded', () => {
         if (scrollProgress) {
             scrollProgress.style.width = `${percent}%`;
         }
+
+        // 9. Formspree AJAX Submission (Keeps visitor on your portfolio)
+        const formStatusNote = document.querySelector('.inbox-note');
+        if (enquiryForm) {
+            enquiryForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const submitBtn = enquiryForm.querySelector('.btn-submit');
+                const originalBtnText = submitBtn.textContent;
+
+                submitBtn.textContent = 'Sending...';
+                submitBtn.disabled = true;
+
+                try {
+                    const response = await fetch(enquiryForm.action, {
+                        method: 'POST',
+                        body: new FormData(enquiryForm),
+                        headers: { Accept: 'application/json' },
+                    });
+
+                    if (response.ok) {
+                        enquiryForm.reset();
+                        submitBtn.textContent = 'Sent ✓';
+                        if (formStatusNote) {
+                            formStatusNote.textContent = 'Message received! Prince will reply within 24 hours.';
+                            formStatusNote.style.color = '#10B981';
+                        }
+                        setTimeout(() => {
+                            submitBtn.textContent = originalBtnText;
+                            submitBtn.disabled = false;
+                        }, 4000);
+                    } else {
+                        throw new Error('Submission failed');
+                    }
+                } catch (error) {
+                    submitBtn.textContent = originalBtnText;
+                    submitBtn.disabled = false;
+                    if (formStatusNote) {
+                        formStatusNote.textContent = 'Something went wrong. Please message on WhatsApp (054 309 3025).';
+                        formStatusNote.style.color = '#F87171';
+                    }
+                }
+            });
+        }
     });
 
     // 2. Spring Scroll Reveal Observer
